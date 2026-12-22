@@ -4,8 +4,6 @@ using namespace RE;
 using namespace SKSE;
 
 namespace SavingOnHorse {
-    TESObjectCELL* g_QASmokeCell = nullptr;
-
     void HandlePlayer() {
         const auto playerRef = PlayerCharacter::GetSingleton();
         if (!playerRef) {
@@ -14,35 +12,15 @@ namespace SavingOnHorse {
         if (!playerRef->IsOnMount()) {
             return;
         }
-        NiPointer<Actor> mountPtr;
-        if (!playerRef->GetMount(mountPtr)) {
+        auto console = UI::GetSingleton()->GetMenu<Console>();
+        if (!console) {
             return;
         }
-        const auto mountRef = mountPtr.get();
-        if (!mountRef) {
-            return;
-        }
-        if (!g_QASmokeCell) {
-            auto* dataHandler = TESDataHandler::GetSingleton();
-            if (dataHandler) {
-                g_QASmokeCell = dataHandler->LookupForm<TESObjectCELL>(0x32AE7, "Skyrim.esm");
-            }
-        }
-        if (!g_QASmokeCell) {
-            return;
-        }
-        playerRef->CenterOnCell(g_QASmokeCell);
-        playerRef->MoveTo(mountRef);
+        console->SetSelectedRef(playerRef);
+        console->ExecuteCommand("tcl");
     }
 
     void HandleFollowers() {
-        const auto playerRef = PlayerCharacter::GetSingleton();
-        if (!playerRef) {
-            return;
-        }
-        if (!playerRef->IsOnMount()) {
-            return;
-        }
         const auto processLists = ProcessLists::GetSingleton();
         if (!processLists) {
             return;
@@ -52,19 +30,26 @@ namespace SavingOnHorse {
             if (!actorHandle) {
                 continue;
             }
-            const auto actorPtr = actorHandle.get();
+            auto actorPtr = actorHandle.get();
             if (!actorPtr) {
                 continue;
             }
-            if (!actorPtr->IsOnMount()) {
+            const auto actor = actorPtr.get();
+            if (!actor) {
                 continue;
             }
-            actorPtr->PutActorOnMountQuick();
+            if (!actor->IsOnMount()) {
+                return;
+            }
+            if (actor->GetScale() == 1.0f) {
+                return;
+            }
+            actor->SetScale(1.0f); 
         }
     }
 
     void OnGameLoaded() {
-        HandleFollowers();
+        //HandleFollowers();
         HandlePlayer();
     }
 
