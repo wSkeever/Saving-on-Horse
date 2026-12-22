@@ -20,15 +20,11 @@ namespace SavingOnHorse {
         console->ExecuteCommand("tcl");
     }
 
-    void OnGameLoaded() {
-        HandlePlayer();
-    }
-
     SKSEPluginLoad(const LoadInterface* skse) {
         Init(skse);
         GetMessagingInterface()->RegisterListener([](MessagingInterface::Message* message) {
             if (message->type == MessagingInterface::kPostLoadGame) {
-                OnGameLoaded();
+                HandlePlayer();
             }
         });
         return true;
