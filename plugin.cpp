@@ -12,7 +12,7 @@ namespace SavingOnHorse {
         if (!playerRef->IsOnMount()) {
             return;
         }
-        auto console = UI::GetSingleton()->GetMenu<Console>();
+        const auto console = UI::GetSingleton()->GetMenu<Console>();
         if (!console) {
             return;
         }
